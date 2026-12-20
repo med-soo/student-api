@@ -1,0 +1,13 @@
+
+services:
+  student-api:
+    image: medsii003/student-api:v2
+    container_name: student-container
+    ports:
+      - "5000:5000"
+    environment:
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin123
+      SECRET_KEY: ma-cle-secrete-123
+    restart: unless-stopped
+

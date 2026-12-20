@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f8f9fc;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --mute: #64748b;
+  --line: #e2e8f0;
+  --blue: #2563eb;
+  --blue-soft: #e8f0fe;
+  --green: #16a34a;
+  --green-soft: #e7f7ee;
+  --purple: #9333ea;
+  --purple-soft: #f4e9fd;
+  --orange: #ea580c;
+  --orange-soft: #fdeee3;
+  --danger: #dc2626;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; min-height: 100vh; }
+svg { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
+.brand p { margin: 0; color: var(--mute); font-size: .8rem; }
+.counter { color: var(--mute); font-size: .85rem; }
+
+main { flex: 1; padding-top: 24px; padding-bottom: 40px; }
+.app-layout { flex: 1; display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; transition: grid-template-columns .2s ease; }
+.sidebar { position: sticky; top: 0; height: calc(100vh - 68px); overflow-y: auto; padding: 24px 12px; background: var(--surface); border-right: 1px solid var(--line); }
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 12px; }
+.sidebar-label { margin: 0 8px; color: var(--mute); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sidebar-toggle { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 1px solid var(--line); border-radius: 9px; color: var(--mute); background: var(--surface); cursor: pointer; }
+.sidebar-toggle:hover { color: var(--blue); border-color: var(--blue); }
+.tabs { display: flex; flex-direction: column; gap: 4px; padding: 0; border-radius: 12px; margin: 0; }
+.tab { width: 100%; text-align: left; font: inherit; font-size: .9rem; font-weight: 500; color: var(--mute); background: transparent; border: 0; padding: 11px 14px; border-radius: 10px; cursor: pointer; }
+.tab svg { width: 18px; height: 18px; }
+.nav-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app-layout.sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+.sidebar-collapsed .sidebar { padding-right: 8px; padding-left: 8px; }
+.sidebar-collapsed .sidebar-head { justify-content: center; }
+.sidebar-collapsed .sidebar-label, .sidebar-collapsed .nav-label { display: none; }
+.sidebar-collapsed .tab { display: grid; place-items: center; padding: 12px 8px; }
+.sidebar-collapsed .tab svg { display: block; }
+.account { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.account-name { color: var(--mute); font-size: .85rem; }
+.tab:hover { color: var(--ink); background: var(--bg); }
+.tab[aria-selected="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.tab[aria-selected="true"] { color: var(--blue); background: var(--blue-soft); box-shadow: none; font-weight: 600; }
+main.wrap { width: 100%; max-width: 1160px; padding: 28px 32px 40px; }
+
+.banner { display: flex; align-items: center; gap: 16px; padding: 28px 28px; border-radius: 18px; color: #fff; background: linear-gradient(90deg, #2563eb, #1d4fd8); margin-bottom: 20px; }
+.banner svg { font-size: 1.9rem; }
+.banner h2 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.banner p { margin: 2px 0 0; opacity: .9; font-size: .92rem; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+.stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--mute); font-size: .88rem; }
+.chip { width: 34px; height: 34px; border-radius: 50%; display: grid; place-content: center; font-size: 1rem; }
+.chip.blue { background: var(--blue-soft); color: var(--blue); }
+.chip.green { background: var(--green-soft); color: var(--green); }
+.chip.purple { background: var(--purple-soft); color: var(--purple); }
+.chip.orange { background: var(--orange-soft); color: var(--orange); }
+.stat-value { font-size: 1.7rem; font-weight: 700; margin-top: 6px; line-height: 1.2; overflow-wrap: anywhere; }
+.stat-sub { color: var(--mute); font-size: .78rem; margin-top: 4px; }
+
+.section-title { margin: 0; font-size: 1.02rem; font-weight: 700; }
+.section-sub { margin: 2px 0 16px; color: var(--mute); font-size: .88rem; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.action { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; cursor: pointer; display: grid; gap: 4px; }
+.action:hover { border-color: var(--blue); }
+.action svg { font-size: 1.15rem; margin-bottom: 4px; }
+.action.a1 svg { color: var(--blue); } .action.a2 svg { color: var(--green); } .action.a3 svg { color: var(--purple); }
+.action b { font-weight: 600; }
+.action span { color: var(--mute); font-size: .85rem; }
+
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.search { flex: 1; min-width: 220px; font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.toolbar .select { min-width: 180px; }
+.search:focus, .field input:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+.btn { font: inherit; font-weight: 600; font-size: .9rem; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; cursor: pointer; }
+.btn:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.table-wrap { overflow-x: auto; padding: 0; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th { text-align: left; font-size: .8rem; font-weight: 600; color: var(--mute); padding: 12px 20px; border-bottom: 1px solid var(--line); }
+td { padding: 12px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.who { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-content: center; font-weight: 600; font-size: .8rem; flex: none; }
+.nm { font-weight: 600; }
+.ml { color: var(--mute); font-size: .85rem; overflow-wrap: anywhere; }
+.tag { display: inline-block; background: var(--purple-soft); color: var(--purple); font-size: .8rem; font-weight: 500; padding: 2px 10px; border-radius: 999px; }
+.row-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.link { font: inherit; font-size: .85rem; font-weight: 500; color: var(--mute); background: transparent; border: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.link:hover { background: var(--bg); color: var(--ink); }
+.link.del:hover { color: var(--danger); }
+.empty { text-align: center; color: var(--mute); padding: 44px 16px; }
+
+.form { max-width: 620px; padding: 26px; display: grid; gap: 16px; }
+.form h2 { margin: 0; font-size: 1.15rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { display: grid; gap: 5px; }
+.field label { font-weight: 600; font-size: .85rem; }
+.field input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 0; }
+.field.bad input { border-color: var(--danger); }
+.err { color: var(--danger); font-size: .8rem; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+[hidden] { display: none !important; }
+
+.sched-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.select, .field select { font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 0; }
+.select { min-width: 220px; }
+.field select { padding: 10px 12px; }
+.field.bad select { border-color: var(--danger); }
+.select:focus, .field select:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.week { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.day.today { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.day h4 { margin: 0 0 2px; font-size: .9rem; }
+.none { margin: 0; color: var(--mute); font-size: .82rem; }
+.slot { border-left: 4px solid var(--blue); background: var(--blue-soft); border-radius: 8px; padding: 8px 10px; font-size: .82rem; display: grid; gap: 2px; }
+.slot .time { font-weight: 700; color: var(--blue); }
+.slot .subj { font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
+.slot .meta { color: var(--mute); overflow-wrap: anywhere; }
+.slot-actions { display: flex; gap: 2px; margin: 4px -6px -4px; }
+.slot-actions .link { padding: 3px 6px; font-size: .75rem; }
+.today-list { display: grid; gap: 8px; }
+.today-item { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.today-item .t { font-weight: 700; color: var(--blue); min-width: 110px; }
+dialog { border: 0; border-radius: 18px; padding: 0; width: min(520px, calc(100vw - 28px)); background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(15, 23, 42, .5); }
+.login-screen { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: var(--bg); }
+.login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 30px; box-shadow: 0 18px 50px rgba(15,23,42,.14); }
+.login-card h2 { margin: 0; font-size: 1.35rem; }
+.login-card > p { margin: 5px 0 22px; color: var(--mute); }
+.login-card .field input { width: 100%; }
+.login-error { min-height: 1.3em; color: var(--danger); font-size: .85rem; }
+.login-card .btn { width: 100%; }
+@media (max-width: 1000px) { .week { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .week { grid-template-columns: 1fr; } }
+footer { background: var(--surface); border-top: 1px solid var(--line); color: var(--mute); font-size: .8rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 22px 24px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--danger); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 500; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } .actions { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .app-layout { display: flex; flex-direction: column; }
+  .sidebar { position: static; width: 100%; height: auto; overflow-x: auto; overflow-y: hidden; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar-head { justify-content: flex-end; margin-bottom: 6px; }
+  .sidebar-label { display: none; }
+  .tabs { flex-direction: row; width: max-content; }
+  .tab { display: flex; align-items: center; gap: 8px; width: auto; white-space: nowrap; padding: 9px 13px; }
+  .sidebar-collapsed .sidebar { height: 54px; }
+  .sidebar-collapsed .sidebar-head { margin: 0; }
+  .sidebar-collapsed .tabs { display: none; }
+  .sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+  main.wrap { padding: 22px 20px 32px; }
+}
+@media (max-width: 520px) { .cards { grid-template-columns: 1fr; } .two { grid-template-columns: 1fr; } .head { flex-wrap: wrap; padding: 12px 16px; } .account { width: 100%; } .wrap { padding: 0 16px; } main.wrap { padding: 20px 16px 28px; } .counter { display: none; } }
+
+/* ===== Refonte visuelle et responsive ===== */
+:root{--radius:14px;--shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.06);--nav:#0f172a}
+body{-webkit-font-smoothing:antialiased}
+header{box-shadow:0 1px 0 var(--line)}
+.sidebar{background:var(--nav);border-right:0}
+.sidebar-label{color:#64748b}
+.sidebar-toggle{background:transparent;border-color:#26324d;color:#94a3b8}
+.tab{display:flex;align-items:center;gap:12px;color:#94a3b8;transition:background .15s,color .15s}
+.tab:hover{background:rgba(255,255,255,.07);color:#fff}
+.tab[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.card{border-radius:var(--radius);box-shadow:var(--shadow)}
+.banner{border-radius:20px;background:linear-gradient(120deg,#1e40af,#2563eb 55%,#7c3aed);box-shadow:var(--shadow)}
+.btn{transition:filter .15s,transform .05s;box-shadow:0 1px 2px rgba(15,23,42,.15)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+th{text-transform:uppercase;letter-spacing:.05em;font-size:.7rem;background:color-mix(in srgb,var(--bg) 55%,var(--surface))}
+tbody tr:hover{background:color-mix(in srgb,var(--blue-soft) 40%,transparent)}
+.tag.warn{background:var(--orange-soft);color:var(--orange)}
+.gb{display:inline-block;min-width:3.4em;text-align:center;padding:2px 9px;border-radius:8px;font-weight:700;font-size:.82rem}
+.gb.good{background:var(--green-soft);color:var(--green)}
+.gb.mid{background:var(--blue-soft);color:var(--blue)}
+.gb.bad{background:var(--orange-soft);color:var(--danger)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrid .full{grid-column:1/-1}
+.field input,.field select{width:100%}
+dialog{box-shadow:0 24px 60px rgba(15,23,42,.35);max-height:92vh;overflow:auto}
+dialog.wide{width:min(860px,calc(100vw - 28px))}
+dialog.wide .form{max-width:none}
+dialog[open]{animation:pop .15s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px}
+.chart{padding:20px 22px;display:grid;gap:10px;align-content:start}
+.bar{display:grid;grid-template-columns:minmax(70px,32%) 1fr auto;gap:10px;align-items:center;font-size:.85rem}
+.bar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.bar-track{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar-track i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#7c3aed);border-radius:99px}
+.bul-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.toast{background:#1e293b;box-shadow:0 8px 24px rgba(15,23,42,.3)}
+.toast.ok{background:var(--green)}
+@media (min-width:1600px){main.wrap{max-width:1440px}}
+@media (max-width:900px){.fgrid{grid-template-columns:1fr}.toolbar .select,.toolbar .search{min-width:100%}}
+@media (max-width:720px){
+  body{padding-bottom:74px}
+  .sidebar,.sidebar-collapsed .sidebar{position:fixed;inset:auto 0 0 0;height:auto;z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom));overflow:hidden;box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+  .sidebar-head,.sidebar-collapsed .sidebar-head{display:none}
+  .tabs,.sidebar-collapsed .tabs{display:flex;flex-direction:row;width:100%;gap:2px}
+  .tab,.sidebar-collapsed .tab{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:7px 2px}
+  .tab .nav-label,.sidebar-collapsed .nav-label{display:none}
+  .tab::after{content:attr(data-s);font-size:.62rem;line-height:1}
+  .rt{min-width:0}
+  .rt thead{display:none}
+  .rt tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .rt td{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}
+  .rt td::before{content:attr(data-l);color:var(--mute);font-size:.78rem;font-weight:600;text-align:left}
+  .rt td:first-child{display:block;text-align:left}
+  .rt td:first-child::before,.rt td:last-child::before,.rt td.empty::before{display:none}
+  .rt td:last-child{padding-top:8px}
+  .rt td.empty{display:block;text-align:center}
+  .row-actions{flex-wrap:wrap;justify-content:flex-start}
+  dialog{margin:auto auto 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0}
+  .toast{bottom:86px;width:calc(100% - 32px);text-align:center}
+}
+@media print{body *{visibility:hidden}#bdlg,#bdlg *{visibility:visible}#bdlg{position:absolute;left:0;top:0;width:100%;max-height:none;box-shadow:none;overflow:visible}.no-print{display:none!important}}
+
+/* ===== Thème blanc professionnel (style MyScol) ===== */
+:root{--bg:#f4f7fb;--surface:#fff;--line:#e6ebf2;--nav:#fff}
+header{background:#fff}
+.sidebar{background:#fff;border-right:1px solid var(--line)}
+.sidebar-label{color:var(--mute)}
+.sidebar-toggle{background:#fff;border-color:var(--line);color:var(--mute)}
+.tab{color:#475569}
+.tab:hover{background:var(--blue-soft);color:var(--blue)}
+.tab[aria-selected="true"]{background:var(--blue-soft);color:var(--blue);box-shadow:none;font-weight:600}
+.welcome{margin:4px 0 2px;font-size:1.6rem;font-weight:700}
+.welcome b{color:var(--blue)}
+.actions{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.action.tile{align-items:center;justify-items:center;text-align:center;padding:24px 12px;gap:12px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.action.tile:hover{transform:translateY(-2px);border-color:var(--c)}
+.action.tile svg{width:30px;height:30px;margin:0;color:var(--c)}
+.action.tile b{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* ===== Comptes, relevé de notes, vie scolaire ===== */
+[hidden]{display:none!important}
+.toolbar select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;font:inherit;min-width:260px;flex:1}
+.empty-state{padding:44px 20px;text-align:center;color:var(--mute)}
+.rel{display:grid;gap:14px}
+.rel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--blue);padding-bottom:10px}
+.rel-school{font-size:1.1rem}
+.rel-title{font-weight:800;letter-spacing:.08em;color:var(--blue)}
+.rel-info{margin:0}
+.rel-sign{display:flex;justify-content:space-between;gap:12px;padding-top:14px;font-size:.9rem}
+.gb[role="button"]{cursor:pointer}
+.gb[role="button"]:hover{outline:2px solid var(--blue)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+body[data-role="professeur"] .tab[data-view="form"]{display:none}
+body[data-role="professeur"] :is(#view-students,#view-teachers,#view-modules,#view-schedule) :is(.toolbar .btn,.link:not(.bl)){display:none}
+@media (max-width:720px){.tab[data-view="form"]{display:none}.tab::after{font-size:.58rem}.rel-head{flex-direction:column}.toolbar select{min-width:100%}}
+</style>
+</head>
+<body>
+<div id="app-shell" hidden>
+<header>
+  <div class="wrap head" style="max-width:1120px">
+    <div class="brand">
+      <div><h1>Student Management System</h1><p>Étudiants, professeurs, modules et notes</p></div>
+    </div>
+    <div class="account">
+      <div class="counter" id="counter">0 étudiant inscrit</div>
+      <span class="account-name" id="account-name"></span>
+      <button class="btn ghost" id="logout" type="button">Déconnexion</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <p class="sidebar-label">Menu principal</p>
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Réduire le menu" aria-expanded="true" title="Réduire le menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Navigation principale">
+      <button class="tab" role="tab" data-view="dashboard" aria-label="Tableau de bord" title="Tableau de bord" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="nav-label">Tableau de bord</span></button>
+      <button class="tab" role="tab" data-view="students" aria-label="Étudiants" title="Étudiants" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="nav-label">Étudiants</span></button>
+      <button class="tab" role="tab" data-view="schedule" aria-label="Emploi du temps" title="Emploi du temps" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="nav-label">Emploi du temps</span></button>
+      <button class="tab" role="tab" data-view="form" aria-label="Ajouter un étudiant" title="Ajouter un étudiant" aria-selected="false" id="tab-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="nav-label">Ajouter un étudiant</span></button>
+    </nav>
+  </aside>
+
+  <main class="wrap">
+  <section id="view-dashboard">
+    <h2 class="welcome">Bienvenue, <b id="welcome-name">admin</b></h2>
+    <p class="section-sub">Accédez à vos applications et modules ci-dessous pour gérer votre établissement.</p>
+    <div class="cards">
+      <div class="card"><div class="stat-top">Total étudiants<span class="chip blue"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><div class="stat-value" id="s-total">0</div><div class="stat-sub">Étudiants inscrits</div></div>
+      <div class="card"><div class="stat-top">Âge moyen<span class="chip green"><svg viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></span></div><div class="stat-value" id="s-age">–</div><div class="stat-sub" id="s-age-sub">Sur l’ensemble des étudiants</div></div>
+      <div class="card"><div class="stat-top">Filières<span class="chip purple"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span></div><div class="stat-value" id="s-fields">0</div><div class="stat-sub">Filières représentées</div></div>
+      <div class="card"><div class="stat-top">Filière principale<span class="chip orange"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></span></div><div class="stat-value" id="s-top" style="font-size:1.25rem;margin-top:10px">–</div><div class="stat-sub" id="s-top-sub">Aucune donnée</div></div>
+      <div class="card"><div class="stat-top">Cours planifiés<span class="chip blue"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div><div class="stat-value" id="s-sessions">0</div><div class="stat-sub">Dans l’emploi du temps</div></div>
+    </div>
+    <div class="charts" id="charts"></div>
+    <div class="card" style="padding:22px 24px">
+      <h3 class="section-title">Mes applications</h3>
+      <p class="section-sub">Accès direct aux modules de gestion</p>
+      <div class="actions">
+        <button class="action a1" data-go="students"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>Voir tous les étudiants</b><span>Consulter et gérer les dossiers</span></button>
+        <button class="action a2" data-go="new"><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><b>Ajouter un étudiant</b><span>Inscrire un nouvel étudiant</span></button>
+        <button class="action a3" data-go="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><b>Rechercher un étudiant</b><span>Par nom, e-mail ou filière</span></button>
+      </div>
+    </div>
+    <div class="card" style="padding:22px 24px;margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h3 class="section-title">Cours d’aujourd’hui</h3><p class="section-sub" id="today-date" style="margin-bottom:0"></p></div>
+        <button class="btn ghost" data-go="schedule">Voir l’emploi du temps</button>
+      </div>
+      <div class="today-list" id="today-list" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- Liste -->
+  <section id="view-students" hidden>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Rechercher par nom, e-mail ou filière" aria-label="Rechercher un étudiant">
+      <select class="select" id="field-filter" aria-label="Filtrer par filière"><option value="">Toutes les filières</option></select>
+      <a class="btn ghost" href="/students/export.csv" download style="display:inline-flex;align-items:center;text-decoration:none">Exporter CSV</a>
+      <button class="btn" data-go="new">Ajouter un étudiant</button>
+    </div>
+    <div class="card table-wrap">
+      <table class="rt">
+        <thead><tr><th>Étudiant</th><th>Filière</th><th>Âge</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Emploi du temps -->
+  <section id="view-schedule" hidden>
+    <div class="sched-bar">
+      <label for="sched-filter" style="font-weight:600;font-size:.88rem">Filière</label>
+      <select class="select" id="sched-filter"></select>
+      <button class="btn" id="btn-session" style="margin-left:auto">Ajouter un cours</button>
+    </div>
+    <div class="week" id="week"></div>
+  </section>
+
+  <!-- Formulaire -->
+  <section id="view-form" hidden>
+    <form class="card form" id="form" novalidate>
+      <h2 id="form-title">Ajouter un étudiant</h2>
+      <div class="two">
+        <div class="field" data-f="first_name"><label for="first_name">Prénom</label><input id="first_name" maxlength="50" required><div class="err"></div></div>
+        <div class="field" data-f="last_name"><label for="last_name">Nom</label><input id="last_name" maxlength="50" required><div class="err"></div></div>
+      </div>
+      <div class="field" data-f="email"><label for="email">Adresse e-mail</label><input id="email" type="email" maxlength="120" required><div class="err"></div></div>
+      <div class="two">
+        <div class="field" data-f="age"><label for="age">Âge</label><input id="age" type="number" min="16" max="100" required><div class="err"></div></div>
+        <div class="field" data-f="field"><label for="field">Filière</label><input id="field" maxlength="100" required><div class="err"></div></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="cancel">Annuler</button>
+        <button type="submit" class="btn">Enregistrer</button>
+      </div>
+    </form>
+  </section>
+  </main>
+</div>
+
+<dialog id="sdlg">
+  <form class="form" id="sform" novalidate>
+    <h2 id="sdlg-title">Ajouter un cours</h2>
+    <div class="field" data-f="subject"><label for="s_subject">Matière</label><input id="s_subject" list="module-list" maxlength="100" required><div class="err"></div></div>
+    <div class="two">
+      <div class="field" data-f="teacher"><label for="s_teacher">Enseignant</label><input id="s_teacher" list="teacher-list" maxlength="100" required><div class="err"></div></div>
+      <div class="field" data-f="room"><label for="s_room">Salle</label><input id="s_room" maxlength="50" required><div class="err"></div></div>
+    </div>
+    <div class="two">
+      <div class="field" data-f="day"><label for="s_day">Jour</label>
+        <select id="s_day"><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option></select><div class="err"></div></div>
+      <div class="field" data-f="field"><label for="s_field">Filière</label><input id="s_field" list="field-list" maxlength="100" required><div class="err"></div></div>
+    </div>
+    <div class="two">
+      <div class="field" data-f="start_time"><label for="s_start">Début</label><input id="s_start" type="time" required><div class="err"></div></div>
+      <div class="field" data-f="end_time"><label for="s_end">Fin</label><input id="s_end" type="time" required><div class="err"></div></div>
+    </div>
+    <datalist id="field-list"></datalist>
+    <div class="form-actions">
+      <button type="button" class="btn ghost" id="s-cancel">Annuler</button>
+      <button type="submit" class="btn">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <div class="wrap"><span>© 2026 Student Management System. Flask, SQLite et Docker.</span><span id="foot">Total : 0 | Filières : 0</span></div>
+</footer>
+</div>
+
+<section class="login-screen" id="login-screen" hidden>
+  <form class="login-card" id="login-form">
+    <h2>Connexion administrateur</h2>
+    <p>Connectez-vous pour accéder à la gestion des étudiants.</p>
+    <div class="field"><label for="login-username">Nom d’utilisateur</label><input id="login-username" name="username" autocomplete="username" required></div>
+    <div class="field"><label for="login-password">Mot de passe</label><input id="login-password" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="login-error" id="login-error" role="alert"></div>
+    <button class="btn" type="submit">Se connecter</button>
+  </form>
+</section>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const API = "/students";
+const FIELDS = ["first_name", "last_name", "email", "age", "field"];
+let students = [];
+let editingId = null;
+let dashboardStats = null;
+const storedSidebar = localStorage.getItem("sidebar-collapsed");
+let sidebarCollapsed = storedSidebar === null ? window.innerWidth < 1000 : storedSidebar === "true";
+const $ = id => document.getElementById(id);
+
+let toastTimer;
+function toast(msg, ok) {
+  $("toast").textContent = msg; $("toast").className = ok ? "toast ok" : "toast"; $("toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => ($("toast").hidden = true), 4000);
+}
+
+async function api(url, options = {}) {
+  let res;
+  try { res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options }); }
+  catch (_) { toast("Serveur injoignable. Vérifiez que l’API tourne."); throw new Error("network"); }
+  if (res.status === 204) return null;
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = new Error(body.error || "Erreur");
+    e.details = body.details;
+    if (res.status === 401 && url !== "/login" && url !== "/auth/status") {
+      showLogin("Votre session a expiré. Veuillez vous reconnecter.");
+    }
+    throw e;
+  }
+  return body;
+}
+
+/* Navigation */
+function show(view) {
+  document.querySelectorAll("main > section").forEach(s => (s.hidden = s.id !== "view-" + view));
+  window.scrollTo(0, 0);
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === view)));
+  if (view !== "form") {
+    $("tab-form").querySelector(".nav-label").textContent = "Ajouter un étudiant";
+    $("tab-form").setAttribute("aria-label", "Ajouter un étudiant");
+    $("tab-form").title = "Ajouter un étudiant";
+  }
+}
+function setSidebarCollapsed(collapsed) {
+  sidebarCollapsed = collapsed;
+  document.querySelector(".app-layout").classList.toggle("sidebar-collapsed", collapsed);
+  $("sidebar-toggle").setAttribute("aria-expanded", String(!collapsed));
+  $("sidebar-toggle").setAttribute("aria-label", collapsed ? "Afficher le menu" : "Réduire le menu");
+  $("sidebar-toggle").title = collapsed ? "Afficher le menu" : "Réduire le menu";
+}
+setSidebarCollapsed(sidebarCollapsed);
+$("sidebar-toggle").addEventListener("click", () => { setSidebarCollapsed(!sidebarCollapsed); localStorage.setItem("sidebar-collapsed", String(sidebarCollapsed)); });
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  if (t.dataset.view === "form") openForm(null); else show(t.dataset.view);
+}));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+  const go = b.dataset.go;
+  if (go === "new") openForm(null);
+  else if (go === "schedule") show("schedule");
+  else { show("students"); if (go === "search") $("search").focus(); }
+}));
+
+/* Statistiques */
+function stats() {
+  const n = students.length;
+  const counts = {};
+  students.forEach(s => (counts[s.field] = (counts[s.field] || 0) + 1));
+  const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  $("counter").textContent = `${n} étudiant${n > 1 ? "s" : ""} inscrit${n > 1 ? "s" : ""}`;
+  const total = dashboardStats ? dashboardStats.total_students : n;
+  const fieldCount = dashboardStats ? dashboardStats.field_count : names.length;
+  const topField = dashboardStats ? dashboardStats.top_field : (names[0] || null);
+  const topCount = dashboardStats ? dashboardStats.top_field_count : (topField ? counts[topField] : 0);
+  const averageAge = dashboardStats ? dashboardStats.average_age
+    : (n ? students.reduce((sum, student) => sum + student.age, 0) / n : null);
+  $("s-total").textContent = total;
+  $("s-age").textContent = averageAge !== null ? Number(averageAge).toFixed(1).replace(".", ",") + " ans" : "–";
+  $("s-fields").textContent = fieldCount;
+  $("s-top").textContent = topField || "–";
+  $("s-top-sub").textContent = topField
+    ? `${topCount} étudiant${topCount > 1 ? "s" : ""} (${Math.round(topCount / total * 100)} %)`
+    : "Aucune donnée";
+  $("s-sessions").textContent = dashboardStats ? dashboardStats.total_sessions : sessions.length;
+  const ds = dashboardStats || {};
+  $("s-teachers").textContent = ds.total_teachers ?? data.teachers.length;
+  $("s-modules").textContent = ds.total_modules ?? data.modules.length;
+  $("s-grades").textContent = ds.total_grades ?? data.grades.length;
+  $("s-grades-sub").textContent = ds.average_grade != null ? `Moyenne : ${Number(ds.average_grade).toFixed(2).replace(".", ",")} / 20 · Réussite : ${ds.success_rate ?? "–"} %` : "Aucune note saisie";
+  renderCharts();
+  $("foot").textContent = `Total : ${total} | Filières : ${fieldCount}`;
+}
+
+/* Liste */
+function td(text) { const c = document.createElement("td"); c.textContent = text; return c; }
+function renderFieldFilter() {
+  const select = $("field-filter");
+  const selected = select.value;
+  const fields = [...new Set(students.map(student => student.field))]
+    .sort((a, b) => a.localeCompare(b, "fr"));
+  select.replaceChildren(new Option("Toutes les filières", ""));
+  fields.forEach(field => select.append(new Option(field, field)));
+  select.value = fields.includes(selected) ? selected : "";
+}
+function render() {
+  stats();
+  renderEntities();
+  renderSchedule();
+  renderToday();
+  renderFieldFilter();
+  const q = $("search").value.trim().toLowerCase();
+  const selectedField = $("field-filter").value.toLowerCase();
+  const list = students.filter(s =>
+    (!q || [s.first_name, s.last_name, s.email, s.field].some(v => v.toLowerCase().includes(q))) &&
+    (!selectedField || s.field.toLowerCase() === selectedField)
+  );
+  const tbody = $("rows");
+  tbody.replaceChildren();
+  if (!list.length) {
+    const tr = document.createElement("tr"), c = td(students.length ? "Aucun étudiant ne correspond à votre recherche." : "Aucun étudiant pour l’instant. Utilisez « Ajouter un étudiant » pour commencer.");
+    c.colSpan = 4; c.className = "empty"; tr.append(c); tbody.append(tr); return;
+  }
+  list.forEach(s => tbody.append(row(s)));
+}
+function row(s) {
+  const tr = document.createElement("tr");
+  const who = document.createElement("td");
+  const wrap = document.createElement("div"); wrap.className = "who";
+  const av = document.createElement("div"); av.className = "avatar"; av.textContent = (s.first_name[0] + s.last_name[0]).toUpperCase();
+  const box = document.createElement("div");
+  const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = `${s.first_name} ${s.last_name}`;
+  const ml = document.createElement("div"); ml.className = "ml"; ml.textContent = s.email;
+  box.append(nm, ml); wrap.append(av, box); who.append(wrap);
+  const f = document.createElement("td"); const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = s.field; f.append(tag);
+  const act = document.createElement("td"); const ra = document.createElement("div"); ra.className = "row-actions";
+  const ed = document.createElement("button"); ed.className = "link"; ed.textContent = "Modifier";
+  ed.setAttribute("aria-label", `Modifier ${s.first_name} ${s.last_name}`); ed.onclick = () => openForm(s);
+  const del = document.createElement("button"); del.className = "link del"; del.textContent = "Supprimer";
+  del.setAttribute("aria-label", `Supprimer ${s.first_name} ${s.last_name}`); del.onclick = () => remove(s);
+  const tt = document.createElement("button"); tt.className = "link"; tt.textContent = "Emploi du temps";
+  tt.setAttribute("aria-label", `Emploi du temps de ${s.first_name} ${s.last_name}`);
+  tt.onclick = () => { schedFilter = s.field; renderSchedule(); show("schedule"); };
+  const bl = document.createElement("button"); bl.className = "link bl"; bl.textContent = "Relevé";
+  bl.setAttribute("aria-label", `Bulletin de ${s.first_name} ${s.last_name}`); bl.onclick = () => openBulletin(s);
+  const nt = document.createElement("button"); nt.className = "link bl"; nt.textContent = "Notes";
+  nt.onclick = () => { gSel = s.id; show("grades"); renderGradesPanel(); };
+  ra.append(nt, bl, tt, ed, del); act.append(ra);
+  tr.append(who, f, td(s.age), act);
+  ["Étudiant", "Filière", "Âge", ""].forEach((l, i) => (tr.children[i].dataset.l = l));
+  return tr;
+}
+$("search").addEventListener("input", render);
+$("field-filter").addEventListener("change", render);
+
+async function refreshStats() {
+  try {
+    dashboardStats = await api("/stats");
+    render();
+  } catch (err) {
+    dashboardStats = null;
+    toast("Les statistiques n’ont pas pu être actualisées.");
+  }
+}
+
+/* Formulaire */
+function clearErrors() {
+  document.querySelectorAll(".field").forEach(f => {
+    f.classList.remove("bad");
+    const error = f.querySelector(".err");
+    if (error) error.textContent = "";
+  });
+}
+function showErrors(d, root = $("form")) {
+  Object.entries(d || {}).forEach(([k, m]) => {
+    const f = root.querySelector(`.field[data-f="${k}"]`);
+    if (f) { f.classList.add("bad"); f.querySelector(".err").textContent = m; }
+  });
+}
+function openForm(s) {
+  editingId = s ? s.id : null;
+  clearErrors();
+  $("form-title").textContent = s ? "Modifier l’étudiant" : "Ajouter un étudiant";
+  $("tab-form").querySelector(".nav-label").textContent = s ? "Modifier l’étudiant" : "Ajouter un étudiant";
+  $("tab-form").setAttribute("aria-label", s ? "Modifier l’étudiant" : "Ajouter un étudiant");
+  $("tab-form").title = s ? "Modifier l’étudiant" : "Ajouter un étudiant";
+  FIELDS.forEach(f => ($(f).value = s ? s[f] : ""));
+  show("form");
+  $("first_name").focus();
+}
+$("cancel").onclick = () => show("students");
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); clearErrors();
+  const payload = {
+    first_name: $("first_name").value, last_name: $("last_name").value, email: $("email").value,
+    field: $("field").value, age: $("age").value === "" ? null : Number($("age").value),
+  };
+  try {
+    if (editingId) {
+      const u = await api(`${API}/${editingId}`, { method: "PUT", body: JSON.stringify(payload) });
+      students = students.map(s => (s.id === editingId ? u : s));
+    } else {
+      students.push(await api(API, { method: "POST", body: JSON.stringify(payload) }));
+    }
+    sortStudents(); dashboardStats = null; render(); show("students"); refreshStats();
+  } catch (err) {
+    if (err.details) showErrors(err.details); else if (err.message !== "network") toast(err.message);
+  }
+});
+
+async function remove(s) {
+  if (!confirm(`Supprimer ${s.first_name} ${s.last_name} ?`)) return;
+  try {
+    await api(`${API}/${s.id}`, { method: "DELETE" });
+    students = students.filter(x => x.id !== s.id);
+    dashboardStats = null; render(); refreshStats();
+  } catch (err) { if (err.message !== "network") toast(err.message); }
+}
+function sortStudents() {
+  students.sort((a, b) => a.last_name.localeCompare(b.last_name, "fr") || a.first_name.localeCompare(b.first_name, "fr"));
+}
+
+/* Emploi du temps */
+const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+let sessions = [];
+let editingSession = null;
+let schedFilter = "";
+
+function sortSessions() { sessions.sort((a, b) => a.day - b.day || a.start_time.localeCompare(b.start_time)); }
+
+function allFields() {
+  const seen = new Map();
+  [...students.map(s => s.field), ...sessions.map(x => x.field)].forEach(f => { if (!seen.has(f.toLowerCase())) seen.set(f.toLowerCase(), f); });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function sessionCard(x) {
+  const c = el("div", "slot");
+  const a = el("div", "slot-actions");
+  const ed = el("button", "link", "Modifier"); ed.setAttribute("aria-label", `Modifier le cours ${x.subject}`); ed.onclick = () => openSession(x);
+  const del = el("button", "link del", "Supprimer"); del.setAttribute("aria-label", `Supprimer le cours ${x.subject}`); del.onclick = () => removeSession(x);
+  a.append(ed, del);
+  c.append(el("div", "time", `${x.start_time} – ${x.end_time}`), el("div", "subj", x.subject),
+    el("div", "meta", `${x.teacher}, salle ${x.room}`), el("div", "meta", x.field), a);
+  return c;
+}
+
+function renderSchedule() {
+  const fields = allFields();
+  const match = fields.find(f => f.toLowerCase() === schedFilter.toLowerCase());
+  schedFilter = match || "";
+  const sel = $("sched-filter");
+  sel.replaceChildren(new Option("Toutes les filières", ""));
+  fields.forEach(f => sel.append(new Option(f, f)));
+  sel.value = schedFilter;
+  $("field-list").replaceChildren(...fields.map(f => { const o = document.createElement("option"); o.value = f; return o; }));
+  const list = sessions.filter(x => !schedFilter || x.field.toLowerCase() === schedFilter.toLowerCase());
+  const today = new Date().getDay();
+  const grid = $("week");
+  grid.replaceChildren();
+  DAYS.forEach((name, i) => {
+    const col = el("div", "day" + (today === i + 1 ? " today" : ""));
+    col.append(el("h4", "", name));
+    const items = list.filter(x => x.day === i + 1);
+    if (!items.length) col.append(el("p", "none", "Aucun cours"));
+    items.forEach(x => col.append(sessionCard(x)));
+    grid.append(col);
+  });
+}
+
+function renderToday() {
+  const now = new Date();
+  $("today-date").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const box = $("today-list");
+  box.replaceChildren();
+  const items = sessions.filter(x => x.day === now.getDay());
+  if (!items.length) {
+    box.append(el("p", "none", now.getDay() === 0 ? "Pas de cours le dimanche." : "Aucun cours aujourd’hui."));
+    return;
+  }
+  items.forEach(x => {
+    const r = el("div", "today-item");
+    r.append(el("span", "t", `${x.start_time} – ${x.end_time}`), el("b", "", x.subject),
+      el("span", "ml", `${x.teacher}, salle ${x.room}`), el("span", "tag", x.field));
+    box.append(r);
+  });
+}
+
+$("sched-filter").addEventListener("change", e => { schedFilter = e.target.value; renderSchedule(); });
+
+function openSession(x) {
+  editingSession = x ? x.id : null;
+  clearErrors();
+  $("sdlg-title").textContent = x ? "Modifier le cours" : "Ajouter un cours";
+  $("s_subject").value = x ? x.subject : "";
+  $("s_teacher").value = x ? x.teacher : "";
+  $("s_room").value = x ? x.room : "";
+  $("s_day").value = x ? x.day : 1;
+  $("s_field").value = x ? x.field : schedFilter;
+  $("s_start").value = x ? x.start_time : "";
+  $("s_end").value = x ? x.end_time : "";
+  $("sdlg").showModal();
+  $("s_subject").focus();
+}
+$("btn-session").onclick = () => openSession(null);
+$("s-cancel").onclick = () => $("sdlg").close();
+
+$("sform").addEventListener("submit", async e => {
+  e.preventDefault(); clearErrors();
+  const payload = {
+    subject: $("s_subject").value, teacher: $("s_teacher").value, room: $("s_room").value,
+    day: Number($("s_day").value), start_time: $("s_start").value, end_time: $("s_end").value, field: $("s_field").value,
+  };
+  try {
+    if (editingSession) {
+      const u = await api(`/schedule/${editingSession}`, { method: "PUT", body: JSON.stringify(payload) });
+      sessions = sessions.map(x => (x.id === editingSession ? u : x));
+    } else {
+      sessions.push(await api("/schedule", { method: "POST", body: JSON.stringify(payload) }));
+    }
+    sortSessions(); dashboardStats = null; render(); $("sdlg").close(); refreshStats();
+  } catch (err) {
+    if (err.details) showErrors(err.details, $("sform")); else if (err.message !== "network") toast(err.message);
+  }
+});
+
+async function removeSession(x) {
+  if (!confirm(`Supprimer le cours « ${x.subject} » ?`)) return;
+  try {
+    await api(`/schedule/${x.id}`, { method: "DELETE" });
+    sessions = sessions.filter(y => y.id !== x.id);
+    dashboardStats = null; render(); refreshStats();
+  } catch (err) { if (err.message !== "network") toast(err.message); }
+}
+
+/* ===== Professeurs, modules (affectation), notes, bulletin ===== */
+const ico = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const KINDS = ["Contrôle", "TP", "Projet", "Examen"];
+const data = { teachers: [], modules: [], grades: [] };
+const fmtDate = d => d.split("-").reverse().join("/");
+const badge = v => (v == null ? { t: "–", c: "" } : { t: Number(v).toFixed(2).replace(".", ","), c: "gb " + (v >= 14 ? "good" : v >= 10 ? "mid" : "bad") });
+const studentOpts = () => [["", "— Choisir —"], ...students.map(s => [s.id, `${s.last_name} ${s.first_name} (${s.field})`])];
+const moduleOpts = () => {
+  let mods = data.modules;
+  if (me.role === "professeur") mods = mods.filter(m => m.teacher_id === me.teacher_id);
+  const st = students.find(s => s.id === ctxStudent);
+  const same = st ? mods.filter(m => m.field.toLowerCase() === st.field.toLowerCase()) : [];
+  return [["", "— Choisir —"], ...(same.length ? same : mods).map(m => [m.id, `${m.code} – ${m.name}`])];
+};
+const teacherOpts = () => [["", "— Non affecté —"], ...data.teachers.map(t => [t.id, `${t.first_name} ${t.last_name}`])];
+const ROLE_LABEL = { admin: "Administrateur", scolarite: "Scolarité", professeur: "Professeur" };
+let me = { role: "admin", teacher_id: null }, ctxStudent = null, gSel = null;
+const ENT = {
+  teachers: {
+    url: "/teachers", title: "Professeurs", short: "Profs", add: "Ajouter un professeur", edit: "Modifier le professeur",
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+    cols: [["Professeur", t => [`${t.first_name} ${t.last_name}`, t.email]], ["Spécialité", t => t.speciality || "–"],
+      ["Téléphone", t => t.phone || "–"], ["Modules affectés", t => (t.modules.length ? t.modules.join(", ") : "Aucun")]],
+    fields: [{ k: "first_name", l: "Prénom" }, { k: "last_name", l: "Nom" }, { k: "email", l: "Adresse e-mail", type: "email", full: 1 },
+      { k: "phone", l: "Téléphone" }, { k: "speciality", l: "Spécialité" }],
+  },
+  modules: {
+    url: "/modules", title: "Modules", short: "Modules", add: "Ajouter un module", edit: "Modifier le module",
+    warn: "Les notes associées à ce module seront aussi supprimées.",
+    icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    cols: [["Module", m => [m.name, m.code]], ["Filière", m => ({ t: m.field, c: "tag" })], ["Coef.", m => m.coefficient],
+      ["Volume", m => m.hours + " h"], ["Professeur", m => m.teacher || { t: "Non affecté", c: "tag warn" }], ["Moyenne", m => badge(m.average)]],
+    fields: [{ k: "code", l: "Code" }, { k: "name", l: "Intitulé" }, { k: "field", l: "Filière", list: "field-list", full: 1 },
+      { k: "coefficient", l: "Coefficient", type: "number", step: "0.5", min: 0.5, max: 10, num: 1, def: 1 },
+      { k: "hours", l: "Volume horaire (h)", type: "number", min: 1, max: 500, num: 1, def: 30 },
+      { k: "teacher_id", l: "Professeur affecté", type: "select", opts: teacherOpts, num: 1, full: 1 }],
+  },
+  grades: {
+    custom: 1, url: "/grades", title: "Notes", short: "Notes", add: "Ajouter une note", edit: "Modifier la note", csv: "/grades/export.csv",
+    icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    cols: [["Étudiant", g => [g.student, g.field]], ["Module", g => g.module], ["Type", g => g.kind], ["Note /20", g => badge(g.value)],
+      ["Coef.", g => g.coefficient], ["Date", g => fmtDate(g.date)]],
+    fields: [{ k: "student_id", l: "Étudiant", type: "select", opts: studentOpts, num: 1, full: 1 },
+      { k: "module_id", l: "Module", type: "select", opts: moduleOpts, num: 1, full: 1 },
+      { k: "value", l: "Note (sur 20)", type: "number", step: "0.25", min: 0, max: 20, num: 1 },
+      { k: "kind", l: "Type d’évaluation", type: "select", opts: () => KINDS.map(k => [k, k]) },
+      { k: "coefficient", l: "Coefficient", type: "number", step: "0.5", min: 0.5, max: 10, num: 1, def: 1 },
+      { k: "date", l: "Date", type: "date", def: () => new Date().toISOString().slice(0, 10) }],
+  },
+  absences: {
+    url: "/absences", title: "Vie scolaire", short: "Vie scol.", add: "Signaler une absence", edit: "Modifier l’absence",
+    icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    cols: [["Étudiant", a => [a.student, a.field]], ["Date", a => fmtDate(a.date)], ["Type", a => a.kind],
+      ["Statut", a => ({ t: a.status, c: "gb " + (a.status === "Justifiée" ? "good" : "bad") })], ["Motif", a => a.reason || "–"]],
+    fields: [{ k: "student_id", l: "Étudiant", type: "select", opts: studentOpts, num: 1, full: 1 },
+      { k: "date", l: "Date", type: "date", def: () => new Date().toISOString().slice(0, 10) },
+      { k: "kind", l: "Type", type: "select", opts: () => [["Absence", "Absence"], ["Retard", "Retard"]] },
+      { k: "status", l: "Statut", type: "select", opts: () => [["Non justifiée", "Non justifiée"], ["Justifiée", "Justifiée"]] },
+      { k: "reason", l: "Motif (facultatif)" }],
+  },
+  users: {
+    url: "/users", title: "Comptes", short: "Comptes", add: "Créer un compte", edit: "Modifier le compte", adminOnly: 1,
+    warn: "Cette personne ne pourra plus se connecter.",
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    cols: [["Compte", u => [u.full_name, u.username]], ["Rôle", u => ({ t: ROLE_LABEL[u.role], c: "tag" })], ["Professeur lié", u => u.teacher || "–"]],
+    fields: [{ k: "full_name", l: "Nom complet", full: 1 }, { k: "username", l: "Identifiant" },
+      { k: "role", l: "Rôle", type: "select", opts: () => Object.entries(ROLE_LABEL).map(([k, v]) => [k, v]) },
+      { k: "teacher_id", l: "Professeur lié (obligatoire pour le rôle Professeur)", type: "select", opts: teacherOpts, num: 1, full: 1 },
+      { k: "password", l: "Mot de passe (6 caractères minimum)", type: "password", full: 1, skipEmpty: 1 }],
+  },
+};
+
+Object.keys(ENT).forEach(k => (data[k] = data[k] || []));
+function cell(td, v) {
+  if (Array.isArray(v)) td.append(el("div", "nm", v[0]), el("div", "ml", v[1]));
+  else if (v && typeof v === "object") td.append(el("span", v.c, v.t));
+  else td.textContent = v;
+}
+
+function renderEntities() {
+  Object.entries(ENT).forEach(([key, E]) => {
+    if (E.custom) return;
+    const q = $("q-" + key).value.trim().toLowerCase();
+    const list = data[key].filter(x => !q || JSON.stringify(Object.values(x)).toLowerCase().includes(q));
+    const tb = $("rows-" + key);
+    tb.replaceChildren();
+    if (!list.length) {
+      const tr = el("tr"), c = el("td", "empty", data[key].length ? "Aucun résultat." : `Aucun enregistrement. Utilisez « ${E.add} ».`);
+      c.colSpan = E.cols.length + 1; tr.append(c); tb.append(tr);
+    }
+    list.forEach(x => {
+      const tr = el("tr");
+      E.cols.forEach(([l, fn]) => { const c = el("td"); c.dataset.l = l; cell(c, fn(x)); tr.append(c); });
+      const act = el("td"), box = el("div", "row-actions");
+      const ed = el("button", "link", "Modifier"), del = el("button", "link del", "Supprimer");
+      ed.type = del.type = "button"; ed.onclick = () => openEntity(key, x); del.onclick = () => removeEntity(key, x);
+      box.append(ed, del); act.append(box); tr.append(act); tb.append(tr);
+    });
+  });
+  renderGradesPanel();
+  $("teacher-list").replaceChildren(...data.teachers.map(t => new Option(`${t.first_name} ${t.last_name}`)));
+  $("module-list").replaceChildren(...data.modules.map(m => new Option(m.name)));
+}
+
+// Boîtes de dialogue et listes de suggestions (créées avant d'y attacher les événements)
+document.body.insertAdjacentHTML("beforeend", `
+<dialog id="edlg"><form class="form" id="eform" novalidate><h2 id="edlg-title"></h2><div class="fgrid" id="egrid"></div>
+<div class="form-actions"><button type="button" class="btn ghost danger" id="e-del" hidden>Supprimer</button><button type="button" class="btn ghost" id="e-cancel">Annuler</button><button type="submit" class="btn">Enregistrer</button></div></form></dialog>
+<dialog id="bdlg" class="wide"><div class="form" id="bbody"></div></dialog>
+<datalist id="teacher-list"></datalist><datalist id="module-list"></datalist>`);
+let editing = { key: null, id: null };
+function openEntity(key, x, preset = {}) {
+  const E = ENT[key], grid = $("egrid");
+  editing = { key, id: x ? x.id : null };
+  ctxStudent = preset.student_id || (x && x.student_id) || null;
+  $("e-del").hidden = !x;
+  clearErrors(); grid.replaceChildren();
+  $("edlg-title").textContent = x ? E.edit : E.add;
+  E.fields.forEach(f => {
+    const w = el("div", "field" + (f.full ? " full" : "")), lab = el("label", "", f.l + (x && f.skipEmpty ? " — laisser vide pour conserver" : "")), err = el("div", "err");
+    w.dataset.f = f.k; lab.htmlFor = "e_" + f.k;
+    let inp;
+    if (f.type === "select") { inp = el("select"); f.opts().forEach(([v, t]) => inp.append(new Option(t, v))); }
+    else {
+      inp = el("input"); inp.type = f.type || "text";
+      if (f.step) inp.step = f.step; if (f.min !== undefined) inp.min = f.min; if (f.max !== undefined) inp.max = f.max;
+      if (f.list) inp.setAttribute("list", f.list);
+    }
+    inp.id = "e_" + f.k;
+    const v0 = (x ? x[f.k] : preset[f.k] ?? (typeof f.def === "function" ? f.def() : f.def)) ?? "";
+    if (inp.tagName !== "SELECT" || [...inp.options].some(o => o.value === String(v0))) inp.value = v0;
+    if (x && f.type === "password") inp.value = "";
+    if (f.type === "password") inp.autocomplete = "new-password";
+    if (preset.lock && preset.lock.includes(f.k)) inp.disabled = true;
+    w.append(lab, inp, err); grid.append(w);
+  });
+  $("edlg").showModal();
+  grid.querySelector("input,select").focus();
+}
+
+$("eform").addEventListener("submit", async e => {
+  e.preventDefault(); clearErrors();
+  const { key, id } = editing, body = {};
+  ENT[key].fields.forEach(f => { const v = $("e_" + f.k).value.trim(); if (f.skipEmpty && id && v === "") return; body[f.k] = f.num ? (v === "" ? null : Number(v)) : v; });
+  try {
+    await api(ENT[key].url + (id ? "/" + id : ""), { method: id ? "PUT" : "POST", body: JSON.stringify(body) });
+    $("edlg").close(); await loadAppData(); toast("Enregistré.", true);
+  } catch (err) {
+    if (err.details) showErrors(err.details, $("eform")); else if (err.message !== "network") toast(err.message);
+  }
+});
+$("e-cancel").onclick = () => $("edlg").close();
+$("e-del").onclick = () => { $("edlg").close(); removeEntity(editing.key, { id: editing.id }); };
+
+async function removeEntity(key, x) {
+  if (!confirm("Supprimer cet enregistrement ?" + (ENT[key].warn ? "\n" + ENT[key].warn : ""))) return;
+  try { await api(ENT[key].url + "/" + x.id, { method: "DELETE" }); await loadAppData(); toast("Supprimé.", true); }
+  catch (err) { if (err.message !== "network") toast(err.message); }
+}
+
+function bulletinNode(b, editable) {
+  const s = b.student, root = el("div", "rel"), head = el("div", "rel-head");
+  head.innerHTML = `<div><b class="rel-school">Groupe Scolaire</b><div class="ml">Année scolaire ${b.academic_year}</div></div><div class="rel-title">RELEVÉ DE NOTES</div>`;
+  const info = el("p", "rel-info"); info.append(el("b", "", `${s.first_name} ${s.last_name}`), ` · ${s.field} · ${s.email}`);
+  const sum = el("div", "bul-sum"), ab = b.absences;
+  [["Moyenne générale", badge(b.average)], ["Mention", b.mention || "–"], ["Rang dans la filière", b.rank ? `${b.rank} / ${b.class_size}` : "–"],
+    ["Vie scolaire", `${ab.absences} abs. (${ab.unjustified} non just.) · ${ab.late} retard(s)`]].forEach(([l, v]) => {
+    const c = el("div", "card"), val = el("div", "stat-value"); cell(val, v); if (typeof v === "string" && v.length > 14) val.style.fontSize = ".95rem";
+    c.append(el("div", "stat-sub", l), val); sum.append(c);
+  });
+  const wrap = el("div", "card table-wrap"), tb = el("tbody");
+  wrap.innerHTML = '<table class="rt"><thead><tr><th>Module</th><th>Professeur</th><th>Coef.</th><th>Notes</th><th>Moyenne</th></tr></thead></table>';
+  b.modules.forEach(m => {
+    const tr = el("tr");
+    [["Module", m.module], ["Professeur", m.teacher || "–"], ["Coef.", m.coefficient], ["Notes", null], ["Moyenne", badge(m.average)]].forEach(([l, v]) => {
+      const c = el("td"); c.dataset.l = l;
+      if (l === "Notes") m.grades.forEach(g => {
+        const x = badge(g.value), sp = el("span", x.c, x.t); sp.title = `${g.kind} · coef. ${g.coefficient} · ${fmtDate(g.date)}`;
+        if (editable) { sp.setAttribute("role", "button"); sp.tabIndex = 0; sp.title += " — cliquer pour modifier"; sp.onclick = () => openEntity("grades", g, { lock: ["student_id"] }); }
+        c.append(sp, " ");
+      });
+      else cell(c, v);
+      tr.append(c);
+    });
+    tb.append(tr);
+  });
+  if (!b.modules.length) { const tr = el("tr"), c = el("td", "empty", "Aucune note pour cet étudiant."); c.colSpan = 5; tr.append(c); tb.append(tr); }
+  wrap.firstChild.append(tb);
+  root.append(head, info, sum, wrap);
+  if (!editable) { const f = el("div", "rel-sign"); f.innerHTML = `<div>Fait le ${fmtDate(b.issued_on)}</div><div>Le Directeur<br><br>Cachet et signature</div>`; root.append(f); }
+  return root;
+}
+
+async function openBulletin(s) {
+  let b;
+  try { b = await api(`${API}/${s.id}/bulletin`); } catch (err) { if (err.message !== "network") toast(err.message); return; }
+  const box = $("bbody"); box.replaceChildren(bulletinNode(b, false));
+  const act = el("div", "form-actions no-print"), pr = el("button", "btn", "Imprimer le relevé"), cl = el("button", "btn ghost", "Fermer");
+  pr.type = cl.type = "button"; pr.onclick = () => window.print(); cl.onclick = () => $("bdlg").close();
+  act.append(cl, pr); box.append(act);
+  $("bdlg").showModal();
+}
+
+async function renderGradesPanel() {
+  const sel = $("g-student");
+  if (!sel) return;
+  if (gSel && !students.some(s => s.id === gSel)) gSel = null;
+  sel.replaceChildren(new Option("— Choisir un étudiant —", ""), ...students.slice().sort((a, b) => a.last_name.localeCompare(b.last_name))
+    .map(s => new Option(`${s.last_name} ${s.first_name} · ${s.field}`, s.id)));
+  sel.value = gSel ?? "";
+  $("g-add").disabled = $("g-print").disabled = !gSel;
+  const panel = $("gpanel");
+  if (!gSel) { panel.replaceChildren(el("div", "card empty-state", "Sélectionnez un étudiant pour consulter ses notes, en ajouter ou imprimer son relevé.")); return; }
+  try {
+    const b = await api(`${API}/${gSel}/bulletin`);
+    if (b.student.id === gSel) panel.replaceChildren(bulletinNode(b, true));
+  } catch (err) { if (err.message !== "network") toast(err.message); }
+}
+
+function buildGradesView(sec) {
+  sec.innerHTML = `<div class="toolbar"><select id="g-student" aria-label="Étudiant"></select><button class="btn" id="g-add" type="button">Ajouter une note</button>` +
+    `<button class="btn ghost" id="g-print" type="button">Relevé de notes</button><a class="btn ghost" href="/grades/export.csv" download>Exporter CSV</a></div><div id="gpanel"></div>`;
+  $("g-student").onchange = e => { gSel = Number(e.target.value) || null; renderGradesPanel(); };
+  $("g-add").onclick = () => openEntity("grades", null, { student_id: gSel, lock: ["student_id"] });
+  $("g-print").onclick = () => openBulletin({ id: gSel });
+}
+
+function renderCharts() {
+  const box = $("charts"), s = dashboardStats;
+  box.replaceChildren();
+  if (!s) return;
+  const bars = (title, rows, top) => {
+    const c = el("div", "card chart"), max = top || Math.max(0, ...rows.map(r => r[1]));
+    c.append(el("h3", "section-title", title));
+    if (!rows.length || !max) c.append(el("p", "none", "Aucune donnée"));
+    else rows.forEach(([l, n]) => {
+      const r = el("div", "bar"), t = el("div", "bar-track"), i = el("i");
+      i.style.width = (n / max * 100) + "%"; t.append(i); r.append(el("span", "bar-l", l), t, el("b", "", n)); c.append(r);
+    });
+    box.append(c);
+  };
+  bars("Étudiants par filière", s.students_by_field.map(x => [x.field, x.count]));
+  bars("Répartition des notes", s.grade_distribution);
+  bars("Meilleures moyennes générales", s.top_students, 20);
+}
+
+// Mise en place : onglets, vues, boîtes de dialogue, cartes du tableau de bord
+Object.entries({ dashboard: "Accueil", students: "Étudiants", schedule: "Planning", form: "Ajouter" })
+  .forEach(([v, s]) => (document.querySelector(`.tab[data-view="${v}"]`).dataset.s = s));
+Object.entries(ENT).forEach(([key, E]) => {
+  const tab = el("button", "tab");
+  tab.setAttribute("role", "tab"); tab.setAttribute("aria-selected", "false"); tab.setAttribute("aria-label", E.title);
+  tab.dataset.view = key; tab.dataset.s = E.short; tab.title = E.title;
+  tab.innerHTML = ico(E.icon) + `<span class="nav-label">${E.title}</span>`;
+  tab.onclick = () => show(key);
+  document.querySelector(E.adminOnly ? '.tab[data-view="form"]' : '.tab[data-view="schedule"]').before(tab);
+  const sec = el("section"); sec.id = "view-" + key; sec.hidden = true;
+  sec.innerHTML = `<div class="toolbar"><input class="search" id="q-${key}" type="search" placeholder="Rechercher…" aria-label="Rechercher">` +
+    (E.csv ? `<a class="btn ghost" href="${E.csv}" download>Exporter CSV</a>` : "") +
+    `<button class="btn" type="button">${E.add}</button></div><div class="card table-wrap"><table class="rt"><thead><tr>` +
+    E.cols.map(c => `<th>${c[0]}</th>`).join("") + `<th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead><tbody id="rows-${key}"></tbody></table></div>`;
+  sec.querySelector("button.btn").onclick = () => openEntity(key, null);
+  sec.querySelector("input").addEventListener("input", renderEntities);
+  document.querySelector("main.wrap").append(sec);
+  if (E.custom) buildGradesView(sec);
+});
+[["Professeurs", "purple", "s-teachers", "teachers", "Enseignants"], ["Modules", "green", "s-modules", "modules", "Matières enseignées"],
+  ["Notes saisies", "orange", "s-grades", "grades", "Aucune note saisie"]].forEach(([t, c, id, k, sub]) => {
+  const d = el("div", "card");
+  d.innerHTML = `<div class="stat-top">${t}<span class="chip ${c}">${ico(ENT[k].icon)}</span></div><div class="stat-value" id="${id}">0</div><div class="stat-sub" id="${id}-sub">${sub}</div>`;
+  document.querySelector(".cards").append(d);
+});
+// Choisir un module dans le planning pré-remplit son professeur et sa filière
+$("s_subject").addEventListener("change", () => {
+  const m = data.modules.find(x => x.name.toLowerCase() === $("s_subject").value.trim().toLowerCase());
+  if (m) { if (m.teacher) $("s_teacher").value = m.teacher; $("s_field").value = m.field; }
+});
+
+// Tuiles d'applications (selon le rôle)
+function buildTiles() {
+  const prof = me.role === "professeur";
+  $("view-dashboard").querySelector(".actions").replaceChildren(...[
+    ["students", "Étudiants", "#2563eb"], ["teachers", "Professeurs", "#9333ea"], ["modules", "Modules", "#16a34a"],
+    ["grades", "Notes", "#ea580c"], ["absences", "Vie scolaire", "#e11d48"], ["schedule", "Emploi du temps", "#0891b2"],
+    ["form", "Ajouter un étudiant", "#db2777"], ["users", "Comptes", "#475569"],
+  ].filter(([v]) => !(prof && v === "form") && !(v === "users" && me.role !== "admin")).map(([view, label, color]) => {
+    const b = el("button", "action tile"); b.type = "button"; b.style.setProperty("--c", color);
+    b.innerHTML = document.querySelector(`.tab[data-view="${view}"] svg`).outerHTML + `<b>${label}</b>`;
+    b.onclick = () => (view === "form" ? openForm(null) : show(view));
+    return b;
+  }));
+}
+function applyRole(st) {
+  me = { role: st.role || "admin", teacher_id: st.teacher_id ?? null };
+  document.body.dataset.role = me.role;
+  document.querySelector('.tab[data-view="users"]').hidden = me.role !== "admin";
+  buildTiles();
+}
+async function loadAppData() {
+  try {
+    const loadKeys = Object.keys(ENT).filter(k => !ENT[k].adminOnly || me.role === "admin");
+    const [loadedStudents, loadedSessions, loadedStats, ...lists] = await Promise.all([
+      api(API), api("/schedule"), api("/stats"), ...loadKeys.map(k => api(ENT[k].url)),
+    ]);
+    students = loadedStudents; sessions = loadedSessions; dashboardStats = loadedStats;
+    loadKeys.forEach((k, i) => (data[k] = lists[i]));
+    sortStudents(); sortSessions();
+  } catch (err) {
+    toast(err.message === "network" ? "Serveur injoignable. Vérifiez que l’API tourne." : err.message);
+  }
+  render();
+}
+
+function showLogin(message = "") {
+  $("app-shell").hidden = true;
+  $("login-screen").hidden = false;
+  $("login-error").textContent = message;
+  $("login-username").focus();
+}
+
+async function startSession(st) {
+  const username = st.username;
+  applyRole(st);
+  $("login-screen").hidden = true;
+  $("app-shell").hidden = false;
+  $("account-name").textContent = `${username} · ${ROLE_LABEL[me.role]}`;
+  $("welcome-name").textContent = username;
+  $("login-password").value = "";
+  $("login-error").textContent = "";
+  await loadAppData();
+}
+
+$("login-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("login-error").textContent = "";
+  const submit = $("login-form").querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    const result = await api("/login", {
+      method: "POST",
+      body: JSON.stringify({
+        username: $("login-username").value,
+        password: $("login-password").value,
+      }),
+    });
+    await startSession(result);
+  } catch (error) {
+    $("login-error").textContent = error.message === "network"
+      ? "Serveur injoignable. Vérifiez que l’API tourne."
+      : error.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await api("/logout", { method: "POST" });
+    students = [];
+    sessions = [];
+    Object.keys(data).forEach(k => (data[k] = []));
+    dashboardStats = null;
+    showLogin();
+  } catch (error) {
+    if (error.message !== "network") toast(error.message);
+  }
+});
+
+(async () => {
+  try {
+    const status = await api("/auth/status");
+    if (status.authenticated) await startSession(status);
+    else showLogin();
+  } catch (error) {
+    showLogin(error.message === "network"
+      ? "Serveur injoignable. Vérifiez que l’API tourne."
+      : error.message);
+  }
+})();
+</script>
+</body>
+</html>
